@@ -12,12 +12,15 @@ import {
   AlertCircle,
   TrendingUp,
   CheckCircle2,
-  Wallet
+  Wallet,
+  MapPin,
+  ExternalLink
 } from "lucide-react";
 import { revalidatePath } from "next/cache";
 import DeleteClientButton from "@/components/DeleteClientButton";
 import DocumentosLightbox from "@/components/DocumentosLightbox";
 import EmprestimosClienteCard, { type EmprestimoClienteItem } from "@/components/EmprestimosClienteCard";
+import Tooltip from "@/components/Tooltip";
 import ValorTotalDividaCard, { type EmprestimoItemWizard } from "@/components/ValorTotalDividaCard";
 import { hojeEmBrasilia } from "@/lib/dateUtils";
 
@@ -146,6 +149,18 @@ export default async function ClienteDetalhesPage({ params }: PageProps) {
     .toUpperCase();
 
   const whatsappUrl = `https://wa.me/${cliente.telefone}`;
+
+  const enderecoTrim = cliente.endereco?.trim() || "";
+  const cidadeTrim = cliente.cidade?.trim() || "";
+  const mapsQuery = [
+    enderecoTrim,
+    cidadeTrim && !enderecoTrim.toLowerCase().includes(cidadeTrim.toLowerCase()) ? cidadeTrim : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const mapsUrl = mapsQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`
+    : null;
 
   return (
     <div className="space-y-6 w-full max-w-4xl xl:max-w-5xl 2xl:max-w-6xl mx-auto">
@@ -311,11 +326,42 @@ export default async function ClienteDetalhesPage({ params }: PageProps) {
           </div>
           <div className="sm:col-span-2">
             <span className="block text-xs text-slate-400 font-bold uppercase">Endereço</span>
-            <span className="text-slate-900 font-medium">{cliente.endereco || "Não cadastrado"}</span>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-slate-900 font-medium">{cliente.endereco || "Não cadastrado"}</span>
+              {enderecoTrim && mapsUrl && (
+                <Tooltip content="Abrir rota no Google Maps">
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors"
+                  >
+                    <MapPin className="w-3.5 h-3.5 shrink-0" />
+                    <span>Abrir no Maps</span>
+                    <ExternalLink className="w-3 h-3 opacity-70 shrink-0" />
+                  </a>
+                </Tooltip>
+              )}
+            </div>
           </div>
           <div>
             <span className="block text-xs text-slate-400 font-bold uppercase">Cidade</span>
-            <span className="text-slate-900 font-medium">{cliente.cidade}</span>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <span className="text-slate-900 font-medium">{cliente.cidade || "Não cadastrada"}</span>
+              {!enderecoTrim && mapsUrl && (
+                <Tooltip content="Abrir cidade no Google Maps">
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-press inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors"
+                  >
+                    <MapPin className="w-3.5 h-3.5 shrink-0" />
+                    <span>Maps</span>
+                  </a>
+                </Tooltip>
+              )}
+            </div>
           </div>
           <div>
             <span className="block text-xs text-slate-400 font-bold uppercase">Referência</span>
